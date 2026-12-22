@@ -29,6 +29,8 @@ interface Props {
   noindex?: boolean;
   /** Extra schema.org nodes (BlogPosting, BreadcrumbList…), emitted in the same @graph as the Person. */
   structuredData?: Record<string, unknown>[];
+  /** Set on blog posts: switches `og:type` to `article` and emits its dates. */
+  article?: { publishDate: Date; updateDate?: Date };
 }
 const {
   title = 'Rodrigo Bustamante — Design Systems & Frontend Architecture',
@@ -40,6 +42,7 @@ const {
   translationUrl,
   noindex = false,
   structuredData = [],
+  article,
 } = Astro.props;
 
 const { t } = useTranslations(lang);
@@ -103,7 +106,13 @@ const jsonLd = JSON.stringify({
       </>
     )}
     <!-- Open Graph -->
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    {article && (
+      <>
+        <meta property="article:published_time" content={article.publishDate.toISOString()} />
+        <meta property="article:modified_time" content={(article.updateDate ?? article.publishDate).toISOString()} />
+      </>
+    )}
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
