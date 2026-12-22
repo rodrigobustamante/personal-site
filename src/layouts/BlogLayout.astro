@@ -14,6 +14,8 @@ interface Props {
   /** Keeps the page out of search results (tag listings, the mixed-language /blog, 404). */
   noindex?: boolean;
   structuredData?: Record<string, unknown>[];
+  /** Set on blog posts: switches `og:type` to `article` and emits its dates. */
+  article?: { publishDate: Date; updateDate?: Date };
 }
 
 const {
@@ -24,6 +26,7 @@ const {
   ogImage,
   noindex,
   structuredData,
+  article,
 } = Astro.props;
 
 const resolvedLang = (lang ?? 'en') as 'en' | 'es';
@@ -39,6 +42,7 @@ const resolvedOgImage = ogImage ?? `/og/blog/${resolvedLang}.png`;
   translationUrl={translationUrl}
   noindex={noindex}
   structuredData={structuredData}
+  article={article}
 >
   <Fragment slot="head">
     <link

@@ -9,8 +9,10 @@ import minifyInlineScripts from './src/integrations/minify-inline-scripts';
 import { readingTimeRemarkPlugin, responsiveTablesRehypePlugin } from './src/utils/frontmatter.mjs';
 import { unified } from '@astrojs/markdown-remark';
 import { SITE } from './src/utils/config.ts';
+import { postLastmods } from './src/utils/post-lastmod.ts';
 import cloudflare from '@astrojs/cloudflare';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const lastmods = postLastmods(path.join(__dirname, 'src/content/post'));
 
 // https://astro.build/config
 export default defineConfig({
@@ -31,6 +33,11 @@ export default defineConfig({
     sitemap({
       // Tag listings and the mixed-language /blog are noindex (see their pages).
       filter: (page) => !page.includes('/blog/tag/') && page.replace(/\/$/, '') !== `${SITE.site}/blog`,
+      // Only posts carry a real modification date; other pages go without lastmod.
+      serialize: (item) => {
+        const lastmod = lastmods.get(new URL(item.url).pathname.replace(/\/$/, ''));
+        return lastmod ? { ...item, lastmod } : item;
+      },
     }),
     mdx(),
     ogImages(),
